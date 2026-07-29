@@ -1,0 +1,193 @@
+services:
+  # ============================================================
+  # PostgreSQL Database
+  # ============================================================
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-wiremesh}
+      POSTGRES_USER: ${POSTGRES_USER:-wiremesh}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-wiremesh} -d ${POSTGRES_DB:-wiremesh}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - wiremesh-internal
+    # No ports exposed to host by default for security
+
+  # ============================================================
+  # Redis
+  # ============================================================
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --requirepass ${REDIS_PASSWORD:-CHANGE_ME} --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-CHANGE_ME}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - wiremesh-internal
+    # No ports exposed to host by default for security
+
+  # ============================================================
+  # Control Plane API
+  # ============================================================
+  control-api:
+    build:
+      context: .
+      dockerfile: deploy/docker/control-api.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      - ENV=production
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=${POSTGRES_DB:-wiremesh}
+      - POSTGRES_USER=${POSTGRES_USER:-wiremesh}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-CHANGE_ME}
+      - POSTGRES_SSLMODE=disable
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-CHANGE_ME}
+      - JWT_SECRET=${JWT_SECRET:-CHANGE_ME}
+      - CONFIG_SIGNING_KEY=${CONFIG_SIGNING_KEY:-CHANGE_ME}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY:-CHANGE_ME}
+      - CONTROL_API_HOST=0.0.0.0
+      - CONTROL_API_PORT=8080
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - LOG_FORMAT=json
+      - AGENT_TIME_SKEW_SECONDS=${AGENT_TIME_SKEW_SECONDS:-300}
+      - FULL_MESH_MAX_NODES=${FULL_MESH_MAX_NODES:-20}
+      - DEFAULT_TUNNEL_CIDR=${DEFAULT_TUNNEL_CIDR:-10.200.0.0/16}
+      - DEFAULT_MTU=${DEFAULT_MTU:-1380}
+    volumes:
+      - control-data:/var/lib/wiremesh
+    networks:
+      - wiremesh-internal
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================
+  # Worker (background jobs: alerts, config generation, etc.)
+  # ============================================================
+  worker:
+    build:
+      context: .
+      dockerfile: deploy/docker/control-api.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["/app/wiremesh-server", "worker"]
+    environment:
+      - ENV=production
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=${POSTGRES_DB:-wiremesh}
+      - POSTGRES_USER=${POSTGRES_USER:-wiremesh}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-CHANGE_ME}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-CHANGE_ME}
+      - JWT_SECRET=${JWT_SECRET:-CHANGE_ME}
+      - CONFIG_SIGNING_KEY=${CONFIG_SIGNING_KEY:-CHANGE_ME}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY:-CHANGE_ME}
+      - WORKER_CONCURRENCY=${WORKER_CONCURRENCY:-4}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - LOG_FORMAT=json
+    networks:
+      - wiremesh-internal
+
+  # ============================================================
+  # Scheduler (periodic tasks: heartbeat checks, alerts, etc.)
+  # ============================================================
+  scheduler:
+    build:
+      context: .
+      dockerfile: deploy/docker/control-api.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["/app/wiremesh-server", "scheduler"]
+    environment:
+      - ENV=production
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=${POSTGRES_DB:-wiremesh}
+      - POSTGRES_USER=${POSTGRES_USER:-wiremesh}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-CHANGE_ME}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-CHANGE_ME}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - LOG_FORMAT=json
+    networks:
+      - wiremesh-internal
+
+  # ============================================================
+  # Web Frontend
+  # ============================================================
+  web:
+    build:
+      context: .
+      dockerfile: deploy/docker/web.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      control-api:
+        condition: service_healthy
+    environment:
+      - NEXT_PUBLIC_API_URL=http://control-api:8080
+      - NODE_ENV=production
+    networks:
+      - wiremesh-internal
+
+  # ============================================================
+  # Caddy Reverse Proxy
+  # ============================================================
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+      - control-api
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - wiremesh-internal
+
+volumes:
+  pgdata:
+  redisdata:
+  control-data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  wiremesh-internal:
+    driver: bridge

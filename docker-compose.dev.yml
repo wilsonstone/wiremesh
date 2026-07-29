@@ -1,0 +1,28 @@
+services:
+  # Development overrides - uses source mounting and hot reload
+  control-api:
+    build:
+      target: dev
+    volumes:
+      - ./control-plane:/app/control-plane
+      - ./shared:/app/shared
+      - go-mod-cache:/go/pkg/mod
+    command: ["air", "-c", ".air.toml"]
+    environment:
+      - ENV=development
+      - LOG_LEVEL=debug
+      - LOG_FORMAT=text
+
+  web:
+    build:
+      target: dev
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+      - /app/.next
+    command: ["npm", "run", "dev"]
+    environment:
+      - NODE_ENV=development
+
+volumes:
+  go-mod-cache:

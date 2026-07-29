@@ -1,0 +1,53 @@
+# WireMesh Agent Configuration Example
+# Copy this file to /etc/wiremesh/agent.yaml and edit as needed.
+
+# Control plane server URL (required)
+server_url: "https://your-server.example.com:8443"
+
+# Enrollment token (required for first run, consumed after enrollment)
+# After successful enrollment, this is replaced with a long-lived node_token
+enrollment_token: "wm-enroll-xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+
+# Node display name (defaults to system hostname)
+node_name: "my-server-01"
+
+# WireGuard listen port (must be unique per node if behind same NAT)
+listen_port: 51820
+
+# Data directory for agent state files
+data_dir: "/var/lib/wiremesh"
+
+# Configuration file paths
+config_path: "/etc/wiremesh/current.json"
+previous_config_path: "/etc/wiremesh/previous.json"
+config_version_path: "/etc/wiremesh/version"
+
+# Private key file path (generated on first run, never transmitted)
+# private_key_path: "/etc/wiremesh/private.key"
+
+# Log level: debug, info, warn, error
+log_level: "info"
+
+# Heartbeat interval (seconds)
+# heartbeat_interval: 15
+
+# Config poll interval (seconds)
+# config_poll_interval: 30
+
+# Metrics report interval (seconds)
+# metrics_interval: 60
+
+# Quality probe interval (seconds)
+# probe_interval: 120
+
+# Number of ping packets per probe
+# probe_packets: 3
+
+# Probe timeout (seconds)
+# probe_timeout: 2
+
+# Maximum consecutive heartbeat failures before entering degraded mode
+# max_heartbeat_failures: 5
+
+# Enable IP forwarding automatically (requires NET_ADMIN)
+# enable_forwarding: true

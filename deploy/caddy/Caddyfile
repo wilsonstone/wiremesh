@@ -1,0 +1,44 @@
+# WireMesh Caddyfile
+# Reverse proxy for web frontend and control API
+
+{
+    # Global options
+    admin off
+    auto_https disable_certs
+}
+
+# Production: replace with your domain and TLS settings
+:80 {
+    # Web frontend
+    handle / {
+        reverse_proxy web:3000
+    }
+
+    handle /_next/* {
+        reverse_proxy web:3000
+    }
+
+    # Control Plane API
+    handle /api/* {
+        reverse_proxy control-api:8080
+    }
+
+    # Agent enrollment endpoint
+    handle /install-agent.sh {
+        reverse_proxy control-api:8080
+    }
+
+    # Default to web frontend
+    handle {
+        reverse_proxy web:3000
+    }
+
+    # Security headers
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        X-XSS-Protection "1; mode=block"
+        Referrer-Policy strict-origin-when-cross-origin
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    }
+}

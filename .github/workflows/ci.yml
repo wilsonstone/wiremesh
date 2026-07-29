@@ -1,0 +1,189 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+env:
+  GO_VERSION: '1.22'
+  NODE_VERSION: '20'
+
+jobs:
+  # --- Go: Lint and Build ---
+  go-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Tidy shared module
+        working-directory: shared
+        run: go mod tidy && go build ./...
+
+      - name: Build control plane
+        working-directory: control-plane
+        run: |
+          go mod tidy
+          go build -v ./...
+          go vet ./...
+
+      - name: Build agent
+        working-directory: agent
+        run: |
+          go mod tidy
+          go build -v ./...
+          go vet ./...
+
+  # --- Go: Tests ---
+  go-test:
+    runs-on: ubuntu-latest
+    needs: go-build
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Run control plane tests
+        working-directory: control-plane
+        run: go test -race -coverprofile=coverage.out ./...
+
+      - name: Run agent tests
+        working-directory: agent
+        run: go test -race -coverprofile=coverage.out ./...
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: |
+            control-plane/coverage.out
+            agent/coverage.out
+
+  # --- Frontend: Lint and Build ---
+  web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install dependencies
+        working-directory: web
+        run: npm ci || npm install
+
+      - name: Type check
+        working-directory: web
+        run: npx tsc --noEmit
+
+      - name: Build
+        working-directory: web
+        run: npm run build
+
+  # --- Security Scan ---
+  security-scan:
+    runs-on: ubuntu-latest
+    needs: go-build
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run security scanner
+        run: chmod +x scripts/security-scan.sh && ./scripts/security-scan.sh
+
+      - name: Run GoSec
+        uses: securego/gosec@master
+        with:
+          args: -exclude-dir=vendor ./control-plane/... ./agent/...
+
+  # --- Docker Build ---
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: [go-build, web-build]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build control API image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: deploy/docker/control-api.Dockerfile
+          push: false
+          tags: wiremesh/control-api:latest
+
+      - name: Build web image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: deploy/docker/web.Dockerfile
+          push: false
+          tags: wiremesh/web:latest
+
+      - name: Build agent image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: deploy/docker/agent.Dockerfile
+          push: false
+          tags: wiremesh/agent:latest
+
+  # --- Integration Tests ---
+  integration-test:
+    runs-on: ubuntu-latest
+    needs: [go-test, docker-build]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: wiremesh
+          POSTGRES_PASSWORD: wiremesh_test
+          POSTGRES_DB: wiremesh_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Run integration tests
+        working-directory: control-plane
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_USER: wiremesh
+          DB_PASSWORD: wiremesh_test
+          DB_NAME: wiremesh_test
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+          JWT_SECRET: test-secret-key-for-ci
+        run: |
+          go mod tidy
+          go test -tags=integration -v ./tests/...

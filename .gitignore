@@ -1,0 +1,75 @@
+# Environment
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Binary / build artifacts
+*.exe
+*.dll
+*.so
+*.dylib
+bin/
+dist/
+build/
+*.bin
+
+# Go
+control-plane/wiremesh-server
+agent/wiremesh-agent
+vendor/
+coverage.out
+coverage.txt
+
+# Node / Next.js
+web/node_modules/
+web/.next/
+web/out/
+web/build/
+web/npm-debug.log*
+web/yarn-debug.log*
+web/yarn-error.log*
+web/.pnp
+web/.pnp.js
+
+# Python (for scripts)
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Docker
+docker-compose.override.yml
+
+# Database
+*.sql.bak
+*.dump
+pgdata/
+redisdata/
+
+# Agent local data
+agent-data/
+
+# Test
+*.test
+*.test.out
+test-results/
+
+# Secrets - NEVER commit
+*.key
+*.pem
+*.p12
+*.pfx
+private_keys/
+node_tokens.json
+enrollment_tokens.json
+wireguard-private-keys/

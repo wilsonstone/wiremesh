@@ -1,0 +1,75 @@
+# WireMesh Development Docker Compose Example
+# This shows a 3-node test environment.
+# Copy to docker-compose.override.yml or use with -f flag.
+
+# Start with: docker compose -f docker-compose.yml -f docker-compose.dev.yml --profile test up -d
+
+version: "3.9"
+
+services:
+  # --- Test Node 1 (Hub) ---
+  test-node-1:
+    image: wiremesh/agent:latest
+    profiles: ["test"]
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.src_valid_mark=1
+    environment:
+      - WIREMESH_SERVER_URL=http://control-api:8080
+      - WIREMESH_ENROLLMENT_TOKEN=test-hub-token
+      - WIREMESH_NODE_NAME=test-hub-01
+      - WIREMESH_LISTEN_PORT=51820
+    networks:
+      - wiremesh-internal
+    depends_on:
+      - control-api
+    restart: unless-stopped
+
+  # --- Test Node 2 (Spoke) ---
+  test-node-2:
+    image: wiremesh/agent:latest
+    profiles: ["test"]
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.src_valid_mark=1
+    environment:
+      - WIREMESH_SERVER_URL=http://control-api:8080
+      - WIREMESH_ENROLLMENT_TOKEN=test-spoke-token-1
+      - WIREMESH_NODE_NAME=test-spoke-01
+      - WIREMESH_LISTEN_PORT=51820
+    networks:
+      - wiremesh-internal
+    depends_on:
+      - control-api
+    restart: unless-stopped
+
+  # --- Test Node 3 (Spoke) ---
+  test-node-3:
+    image: wiremesh/agent:latest
+    profiles: ["test"]
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.src_valid_mark=1
+    environment:
+      - WIREMESH_SERVER_URL=http://control-api:8080
+      - WIREMESH_ENROLLMENT_TOKEN=test-spoke-token-2
+      - WIREMESH_NODE_NAME=test-spoke-02
+      - WIREMESH_LISTEN_PORT=51820
+    networks:
+      - wiremesh-internal
+    depends_on:
+      - control-api
+    restart: unless-stopped
+
+networks:
+  wiremesh-internal:
+    driver: bridge
