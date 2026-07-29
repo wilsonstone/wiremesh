@@ -26,18 +26,18 @@ func New(db *sql.DB, fullMeshMax int) *Orchestrator {
 
 // NetworkNode holds a node with its tunnel IP and site info for orchestration
 type NetworkNode struct {
-	NodeID        string
-	TunnelIPv4    string
-	TunnelIPv6    string
-	PublicKey     string
-	Endpoint      string
-	ListenPort    int
-	IsHub         bool
-	IsRelay       bool
-	SiteID        string
-	LocalCIDRs    []string
-	Enabled       bool
-	NodeName      string
+	NodeID     string
+	TunnelIPv4 string
+	TunnelIPv6 string
+	PublicKey  string
+	Endpoint   string
+	ListenPort int
+	IsHub      bool
+	IsRelay    bool
+	SiteID     string
+	LocalCIDRs []string
+	Enabled    bool
+	NodeName   string
 }
 
 // GeneratePeers creates peer relationships for all nodes in a network based on topology

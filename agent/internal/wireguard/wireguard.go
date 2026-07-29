@@ -150,8 +150,8 @@ func ValidatePublicKey(key string) bool {
 
 // ConfigSection represents a section in WireGuard config
 type ConfigSection struct {
-	Name    string
-	Values  map[string]string
+	Name   string
+	Values map[string]string
 }
 
 // GenerateWGConfig generates WireGuard configuration text from a ConfigPayload
@@ -363,8 +363,8 @@ func parseWGHandshakes(output string) []map[string]interface{} {
 			var timestamp int64
 			fmt.Sscanf(parts[1], "%d", &timestamp)
 			peers = append(peers, map[string]interface{}{
-				"public_key":          parts[0],
-				"latest_handshake":   timestamp,
+				"public_key":       parts[0],
+				"latest_handshake": timestamp,
 			})
 		}
 	}

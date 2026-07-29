@@ -133,7 +133,7 @@ func (c *Config) CredentialsPath() string {
 // SaveCredentials saves node credentials to disk
 func (c *Config) SaveCredentials(nodeID, nodeToken string) error {
 	creds := map[string]string{
-		"node_id":   nodeID,
+		"node_id":    nodeID,
 		"node_token": nodeToken,
 	}
 

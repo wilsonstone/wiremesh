@@ -111,8 +111,8 @@ func (m *JWTManager) ValidateToken(tokenString string) (*Claims, error) {
 
 // Argon2id parameters
 const (
-	argon2Memory     = 64 * 1024 // 64 MB
-	argon2Iterations = 3
+	argon2Memory      = 64 * 1024 // 64 MB
+	argon2Iterations  = 3
 	argon2Parallelism = 4
 	argon2SaltLength  = 16
 	argon2KeyLength   = 32

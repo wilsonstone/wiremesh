@@ -7,7 +7,7 @@ import (
 )
 
 const (
-	tableName = "wiremesh"
+	tableName   = "wiremesh"
 	tableFamily = "inet"
 )
 

@@ -66,45 +66,45 @@ func (i *IPAM) AllocateIPv4(ctx context.Context, tenantID, networkID string) (st
 	// Calculate the network and broadcast addresses to skip
 	ipNetIP := ipNet.IP
 	ipMask := ipNet.Mask
- Ones, _ := ipMask.Size()
+	Ones, _ := ipMask.Size()
 
 	// Calculate first usable and last usable
-	 networkInt := ipToInt(ipNetIP)
-	 mask := uint64(1)<<uint(32-Ones) - 1
-	 broadcast := networkInt | mask
+	networkInt := ipToInt(ipNetIP)
+	mask := uint64(1)<<uint(32-Ones) - 1
+	broadcast := networkInt | mask
 
 	// Skip network address (.0) and broadcast (.255 for /24)
 	// For /31 and /32, use the addresses directly
-	 Ones2 := Ones
-	 var startInt uint64
-	 var endInt uint64
-	 if Ones2 <= 30 {
-	 	startInt = networkInt + 1
-	 	endInt = broadcast - 1
-	 } else {
-	 	startInt = networkInt
-	 	endInt = networkInt
-	 }
+	Ones2 := Ones
+	var startInt uint64
+	var endInt uint64
+	if Ones2 <= 30 {
+		startInt = networkInt + 1
+		endInt = broadcast - 1
+	} else {
+		startInt = networkInt
+		endInt = networkInt
+	}
 
-	 for addr := startInt; addr <= endInt; addr++ {
-	 	ipStr := intToIP(addr).String()
-	 	if !cleanAllocated[ipStr] {
-	 		// Found a free address
-	 		allocStr := ipStr + "/32"
+	for addr := startInt; addr <= endInt; addr++ {
+		ipStr := intToIP(addr).String()
+		if !cleanAllocated[ipStr] {
+			// Found a free address
+			allocStr := ipStr + "/32"
 
-	 		// Insert allocation record
-	 		_, err = i.db.ExecContext(ctx,
-	 			`INSERT INTO ip_allocations (tenant_id, network_id, pool_id, address, address_family, status)
+			// Insert allocation record
+			_, err = i.db.ExecContext(ctx,
+				`INSERT INTO ip_allocations (tenant_id, network_id, pool_id, address, address_family, status)
 	 		 VALUES ($1, $2, NULL, $3, 4, 'ALLOCATED')`,
-	 			tenantID, networkID, allocStr)
-	 		if err != nil {
-	 			return "", fmt.Errorf("failed to insert allocation: %w", err)
-	 		}
-	 		return allocStr, nil
-	 	}
-	 }
+				tenantID, networkID, allocStr)
+			if err != nil {
+				return "", fmt.Errorf("failed to insert allocation: %w", err)
+			}
+			return allocStr, nil
+		}
+	}
 
-	 return "", fmt.Errorf("no available addresses in CIDR %s", cidrStr)
+	return "", fmt.Errorf("no available addresses in CIDR %s", cidrStr)
 }
 
 // AllocateIPv4Fixed allocates a specific IPv4 address (manual assignment)

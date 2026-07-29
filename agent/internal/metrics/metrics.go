@@ -15,7 +15,7 @@ type SystemMetrics struct {
 	CPUUsage    float32 `json:"cpu_usage"`
 	MemoryUsage float32 `json:"memory_usage"`
 	LoadAvg     float32 `json:"load_avg"`
-	Hostname    string   `json:"hostname"`
+	Hostname    string  `json:"hostname"`
 	OS          string  `json:"operating_system"`
 }
 
@@ -174,13 +174,13 @@ func parseWGDump(output string) []PeerMetric {
 
 // QualityResult represents the result of a quality probe
 type QualityResult struct {
-	Reachable          bool    `json:"reachable"`
-	PacketLoss         float32 `json:"packet_loss"`
-	MinRTT             float32 `json:"min_rtt"`
-	AvgRTT             float32 `json:"avg_rtt"`
-	MaxRTT             float32 `json:"max_rtt"`
-	Jitter             float32 `json:"jitter"`
-	ConsecutiveFailures int    `json:"consecutive_failures"`
+	Reachable           bool    `json:"reachable"`
+	PacketLoss          float32 `json:"packet_loss"`
+	MinRTT              float32 `json:"min_rtt"`
+	AvgRTT              float32 `json:"avg_rtt"`
+	MaxRTT              float32 `json:"max_rtt"`
+	Jitter              float32 `json:"jitter"`
+	ConsecutiveFailures int     `json:"consecutive_failures"`
 }
 
 // ProbePeer sends ping packets to a peer's tunnel address

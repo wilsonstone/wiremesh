@@ -31,12 +31,12 @@ func New(cfg *config.Config) *ConfigClient {
 
 // ConfigPayload represents the configuration received from the control plane
 type ConfigPayload struct {
-	Interface InterfaceConfig `json:"interface"`
-	Peers     []PeerConfig    `json:"peers"`
-	Routes    []RouteConfig   `json:"routes"`
-	NftRules  []NFTRule       `json:"nft_rules"`
-	Version   int64           `json:"version"`
-	NetworkName string        `json:"network_name"`
+	Interface   InterfaceConfig `json:"interface"`
+	Peers       []PeerConfig    `json:"peers"`
+	Routes      []RouteConfig   `json:"routes"`
+	NftRules    []NFTRule       `json:"nft_rules"`
+	Version     int64           `json:"version"`
+	NetworkName string          `json:"network_name"`
 }
 
 type InterfaceConfig struct {

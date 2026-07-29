@@ -35,7 +35,7 @@ export default function AuditPage() {
     return true;
   });
 
-  const actions = [...new Set(logs.map(l => l.action))].sort();
+  const actions = Array.from(new Set(logs.map(l => l.action))).sort();
   const actionColors: Record<string, string> = {
     create: 'bg-green-100 text-green-700',
     update: 'bg-blue-100 text-blue-700',

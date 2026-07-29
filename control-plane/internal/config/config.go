@@ -9,9 +9,9 @@ import (
 
 // Config holds all configuration for the control plane
 type Config struct {
-	Env          string
-	AppName      string
-	AppVersion   string
+	Env        string
+	AppName    string
+	AppVersion string
 
 	// Database
 	DBHost     string
@@ -74,7 +74,7 @@ func Load() *Config {
 		DBName:               getEnv("POSTGRES_DB", "wiremesh"),
 		DBUser:               getEnv("POSTGRES_USER", "wiremesh"),
 		DBPassword:           getEnv("POSTGRES_PASSWORD", "wiremesh"),
-		DBSSLMode:           getEnv("POSTGRES_SSLMODE", "disable"),
+		DBSSLMode:            getEnv("POSTGRES_SSLMODE", "disable"),
 		RedisHost:            getEnv("REDIS_HOST", "localhost"),
 		RedisPort:            getEnv("REDIS_PORT", "6379"),
 		RedisPassword:        getEnv("REDIS_PASSWORD", ""),

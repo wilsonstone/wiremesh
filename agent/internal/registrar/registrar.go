@@ -18,7 +18,7 @@ import (
 
 // Registrar handles node enrollment with the control plane
 type Registrar struct {
-	cfg *config.Config
+	cfg        *config.Config
 	httpClient *http.Client
 }
 
@@ -69,7 +69,7 @@ func (r *Registrar) Enroll(keyPair *wireguard.KeyPair) (*EnrollResponse, error) 
 		ListenPort:      51820,
 		Supports: map[string]bool{
 			"forwarding": true,
-			"nftables":   wireguard.IsAvailable(), // check if nft is available
+			"nftables":   IsAvailable(), // check if nft is available
 			"ipv6":       false,
 		},
 		PrivateAddrs: privateAddrs,
@@ -131,7 +131,11 @@ func getPrivateAddresses() []string {
 		if iface.Flags&net.FlagLoopback != 0 || iface.Flags&net.FlagUp == 0 {
 			continue
 		}
-		for _, addr := range iface.Addrs {
+		ifaceAddrs, err := iface.Addrs()
+		if err != nil {
+			continue
+		}
+		for _, addr := range ifaceAddrs {
 			if ipNet, ok := addr.(*net.IPNet); ok {
 				// Only include private IPv4 addresses
 				if ipNet.IP.To4() != nil && ipNet.IP.IsPrivate() {

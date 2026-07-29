@@ -33,7 +33,8 @@ func main() {
 	configPath := flag.String("config", "/etc/wiremesh/agent.yaml", "Path to config file")
 	serverURL := flag.String("server", "", "Control plane server URL")
 	enrollmentToken := flag.String("token", "", "Enrollment token")
-	nodeName := flag.String("name", "", "Node name")
+	nodeName := flag.String("name", "", "Node name (overrides config)")
+	_ = nodeName
 	dataDir := flag.String("data-dir", "/var/lib/wiremesh-agent", "Data directory")
 	showVersion := flag.Bool("version", false, "Show version")
 	flag.Parse()
@@ -69,7 +70,7 @@ func main() {
 
 	// Ensure data directory exists
 	if err := os.MkdirAll(cfg.DataDirectory, 0700); err != nil {
-		log.Fatalf("Failed to create data directory: %w", err)
+		log.Fatalf("Failed to create data directory: %v", err)
 	}
 
 	// Check if we need to enroll or if we have existing credentials
@@ -232,7 +233,7 @@ func (a *Agent) sendHeartbeat() {
 		LoadAvg:         sysMetrics.LoadAvg,
 		AgentVersion:    version,
 		ConfigVersion:   currentVersion,
-		Hostname:        sysMetrics.hostname,
+		Hostname:        sysMetrics.Hostname,
 		OperatingSystem: sysMetrics.OS,
 	}
 
@@ -476,6 +477,7 @@ func (a *Agent) collectAndReportMetrics() {
 	}
 
 	metricsPayload := map[string]interface{}{
+		"system_metrics": sysMetrics,
 		"node_metrics": map[string]interface{}{
 			"rx_bytes":     totalRx,
 			"tx_bytes":     totalTx,

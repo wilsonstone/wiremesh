@@ -13,12 +13,12 @@ import (
 
 // Service handles alert management and notifications
 type Service struct {
-	db        *sql.DB
-	smtpHost  string
-	smtpPort  string
-	smtpUser  string
-	smtpPass  string
-	smtpFrom  string
+	db       *sql.DB
+	smtpHost string
+	smtpPort string
+	smtpUser string
+	smtpPass string
+	smtpFrom string
 }
 
 // NewService creates a new alert service
@@ -35,13 +35,13 @@ func NewService(db *sql.DB, smtpHost, smtpPort, smtpUser, smtpPass, smtpFrom str
 
 // AlertInput represents input for creating an alert
 type AlertInput struct {
-	TenantID   string
-	NodeID     string
-	NetworkID  string
-	Type       string
-	Severity   string
-	Title      string
-	Message    string
+	TenantID  string
+	NodeID    string
+	NetworkID string
+	Type      string
+	Severity  string
+	Title     string
+	Message   string
 }
 
 // Create creates a new alert and sends notifications

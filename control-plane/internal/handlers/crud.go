@@ -79,15 +79,15 @@ func (h *NetworkHandler) Create(c *gin.Context) {
 	tenantID := c.GetString("tenant_id")
 
 	var req struct {
-		Name          string   `json:"name" binding:"required"`
-		Description   string   `json:"description"`
-		TopologyType  string   `json:"topology_type" binding:"required"`
-		TunnelCIDRv4  string   `json:"tunnel_cidr_ipv4" binding:"required"`
-		TunnelCIDRv6  string   `json:"tunnel_cidr_ipv6"`
-		MTU           int      `json:"mtu"`
-		ListenPort    int      `json:"listen_port"`
-		DNSServers    []string `json:"dns_servers"`
-		Enabled       *bool    `json:"enabled"`
+		Name         string   `json:"name" binding:"required"`
+		Description  string   `json:"description"`
+		TopologyType string   `json:"topology_type" binding:"required"`
+		TunnelCIDRv4 string   `json:"tunnel_cidr_ipv4" binding:"required"`
+		TunnelCIDRv6 string   `json:"tunnel_cidr_ipv6"`
+		MTU          int      `json:"mtu"`
+		ListenPort   int      `json:"listen_port"`
+		DNSServers   []string `json:"dns_servers"`
+		Enabled      *bool    `json:"enabled"`
 	}
 
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -131,13 +131,13 @@ func (h *NetworkHandler) Create(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusCreated, gin.H{
-		"id":              networkID,
-		"name":            req.Name,
-		"topology_type":   req.TopologyType,
+		"id":               networkID,
+		"name":             req.Name,
+		"topology_type":    req.TopologyType,
 		"tunnel_cidr_ipv4": req.TunnelCIDRv4,
-		"mtu":             req.MTU,
-		"listen_port":     req.ListenPort,
-		"enabled":         enabled,
+		"mtu":              req.MTU,
+		"listen_port":      req.ListenPort,
+		"enabled":          enabled,
 	})
 }
 
@@ -240,18 +240,18 @@ func (h *NetworkHandler) Topology(c *gin.Context) {
 		var lastHeartbeat sql.NullString
 		nodeRows.Scan(&id, &name, &nodeType, &status, &isHub, &isRelay, &tunnelIP, &endpoint, &publicIP, &enabled, &lastHeartbeat, &siteID)
 		nodes = append(nodes, gin.H{
-			"id":              id,
-			"name":            name,
-			"node_type":       nodeType,
-			"status":          status,
-			"is_hub":          isHub,
-			"is_relay":        isRelay,
-			"tunnel_ipv4":     tunnelIP,
-			"endpoint":        endpoint,
-			"public_ipv4":     publicIP,
-			"enabled":         enabled,
-			"last_heartbeat":  lastHeartbeat.String,
-			"site_id":         siteID,
+			"id":             id,
+			"name":           name,
+			"node_type":      nodeType,
+			"status":         status,
+			"is_hub":         isHub,
+			"is_relay":       isRelay,
+			"tunnel_ipv4":    tunnelIP,
+			"endpoint":       endpoint,
+			"public_ipv4":    publicIP,
+			"enabled":        enabled,
+			"last_heartbeat": lastHeartbeat.String,
+			"site_id":        siteID,
 		})
 	}
 	if nodes == nil {
@@ -390,15 +390,15 @@ func (h *SiteHandler) List(c *gin.Context) {
 		var localCIDRs []string
 		rows.Scan(&id, &networkId, &name, &country, &province, &city, &siteType, &localCIDRs, &created)
 		sites = append(sites, gin.H{
-			"id":           id,
-			"network_id":   networkId,
-			"name":         name,
-			"country":      country,
-			"province":     province,
-			"city":         city,
-			"site_type":    siteType,
-			"local_cidrs":  localCIDRs,
-			"created_at":   created,
+			"id":          id,
+			"network_id":  networkId,
+			"name":        name,
+			"country":     country,
+			"province":    province,
+			"city":        city,
+			"site_type":   siteType,
+			"local_cidrs": localCIDRs,
+			"created_at":  created,
 		})
 	}
 	if sites == nil {
@@ -476,18 +476,18 @@ func (h *SiteHandler) Get(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"id":           id,
-		"network_id":   networkId,
-		"name":         name,
-		"country":      country,
-		"province":     province,
-		"city":         city,
-		"address":      address,
-		"site_type":    siteType,
-		"local_cidrs":  localCIDRs,
-		"public_ip":    publicIP.String,
-		"created_at":   created,
-		"updated_at":   updated,
+		"id":          id,
+		"network_id":  networkId,
+		"name":        name,
+		"country":     country,
+		"province":    province,
+		"city":        city,
+		"address":     address,
+		"site_type":   siteType,
+		"local_cidrs": localCIDRs,
+		"public_ip":   publicIP.String,
+		"created_at":  created,
+		"updated_at":  updated,
 	})
 }
 
@@ -570,28 +570,28 @@ func (h *NodeHandler) List(c *gin.Context) {
 			&isHub, &isRelay, &supportsFwd, &enabled, &status, &lastHeartbeat,
 			&lastConfigVersion, &tags, &created)
 		nodes = append(nodes, gin.H{
-			"id":                 id,
-			"network_id":         networkId,
-			"site_id":            siteId,
-			"name":              name,
-			"node_type":         nodeType,
-			"hostname":          hostname,
-			"operating_system":  os,
-			"agent_version":     agentVersion,
-			"public_ipv4":       publicIP,
-			"endpoint":          endpoint,
-			"listen_port":       listenPort,
+			"id":                   id,
+			"network_id":           networkId,
+			"site_id":              siteId,
+			"name":                 name,
+			"node_type":            nodeType,
+			"hostname":             hostname,
+			"operating_system":     os,
+			"agent_version":        agentVersion,
+			"public_ipv4":          publicIP,
+			"endpoint":             endpoint,
+			"listen_port":          listenPort,
 			"wireguard_public_key": publicKey,
-			"tunnel_ipv4":       tunnelIP,
-			"is_hub":            isHub,
-			"is_relay":          isRelay,
-			"supports_forwarding": supportsFwd,
-			"enabled":           enabled,
-			"status":            status,
-			"last_heartbeat_at": lastHeartbeat.String,
-			"last_config_version": lastConfigVersion,
-			"tags":              tags,
-			"created_at":        created,
+			"tunnel_ipv4":          tunnelIP,
+			"is_hub":               isHub,
+			"is_relay":             isRelay,
+			"supports_forwarding":  supportsFwd,
+			"enabled":              enabled,
+			"status":               status,
+			"last_heartbeat_at":    lastHeartbeat.String,
+			"last_config_version":  lastConfigVersion,
+			"tags":                 tags,
+			"created_at":           created,
 		})
 	}
 	if nodes == nil {
@@ -604,14 +604,14 @@ func (h *NodeHandler) Create(c *gin.Context) {
 	tenantID := c.GetString("tenant_id")
 
 	var req struct {
-		NetworkID  string   `json:"network_id" binding:"required"`
-		SiteID     string   `json:"site_id"`
-		Name       string   `json:"name" binding:"required"`
-		NodeType   string   `json:"node_type"`
-		IsHub      bool     `json:"is_hub"`
-		IsRelay    bool     `json:"is_relay"`
-		MaxPeers   int      `json:"max_peers"`
-		Tags       []string `json:"tags"`
+		NetworkID string   `json:"network_id" binding:"required"`
+		SiteID    string   `json:"site_id"`
+		Name      string   `json:"name" binding:"required"`
+		NodeType  string   `json:"node_type"`
+		IsHub     bool     `json:"is_hub"`
+		IsRelay   bool     `json:"is_relay"`
+		MaxPeers  int      `json:"max_peers"`
+		Tags      []string `json:"tags"`
 	}
 
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -647,9 +647,9 @@ func (h *NodeHandler) Create(c *gin.Context) {
 	if err != nil {
 		// Node created without IP - will need manual allocation
 		c.JSON(http.StatusCreated, gin.H{
-			"id":       nodeID,
-			"name":     req.Name,
-			"warning":  "failed to allocate tunnel IP: " + err.Error(),
+			"id":      nodeID,
+			"name":    req.Name,
+			"warning": "failed to allocate tunnel IP: " + err.Error(),
 		})
 		return
 	}
@@ -660,10 +660,10 @@ func (h *NodeHandler) Create(c *gin.Context) {
 		strings.Split(tunnelIP, "/")[0], nodeID)
 	if err != nil {
 		c.JSON(http.StatusCreated, gin.H{
-			"id":       nodeID,
-			"name":     req.Name,
+			"id":          nodeID,
+			"name":        req.Name,
 			"tunnel_ipv4": tunnelIP,
-			"warning":  "failed to set tunnel IP",
+			"warning":     "failed to set tunnel IP",
 		})
 		return
 	}
@@ -711,20 +711,20 @@ func (h *NodeHandler) Get(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"id":                  id,
-		"network_id":          networkId,
-		"name":                name,
-		"node_type":           nodeType,
-		"status":              status,
+		"id":                   id,
+		"network_id":           networkId,
+		"name":                 name,
+		"node_type":            nodeType,
+		"status":               status,
 		"wireguard_public_key": publicKey.String,
-		"tunnel_ipv4":         tunnelIP.String,
-		"is_hub":              isHub,
-		"is_relay":            isRelay,
-		"enabled":             enabled,
-		"listen_port":         listenPort,
-		"last_heartbeat_at":   lastHeartbeat.String,
-		"last_config_version": lastConfigVersion,
-		"created_at":          created,
+		"tunnel_ipv4":          tunnelIP.String,
+		"is_hub":               isHub,
+		"is_relay":             isRelay,
+		"enabled":              enabled,
+		"listen_port":          listenPort,
+		"last_heartbeat_at":    lastHeartbeat.String,
+		"last_config_version":  lastConfigVersion,
+		"created_at":           created,
 	})
 }
 
@@ -835,7 +835,7 @@ func (h *NodeHandler) RotateToken(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"token":  token,
+		"token":   token,
 		"message": "token rotated successfully",
 	})
 }

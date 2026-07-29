@@ -15,11 +15,11 @@ import (
 
 // Handler handles all Agent API endpoints
 type Handler struct {
-	db           *sql.DB
-	cfgGen       *orchestrator.ConfigGenerator
-	orch         *orchestrator.Orchestrator
-	signingKey   string
-	timeSkewSec  int
+	db          *sql.DB
+	cfgGen      *orchestrator.ConfigGenerator
+	orch        *orchestrator.Orchestrator
+	signingKey  string
+	timeSkewSec int
 }
 
 // NewHandler creates a new agent API handler
@@ -35,24 +35,24 @@ func NewHandler(db *sql.DB, cfgGen *orchestrator.ConfigGenerator, orch *orchestr
 
 // EnrollRequest represents agent enrollment request
 type EnrollRequest struct {
-	EnrollmentToken string            `json:"enrollment_token"`
-	PublicKey       string            `json:"public_key"`
-	Hostname        string            `json:"hostname"`
-	OS              string            `json:"operating_system"`
-	Arch            string            `json:"architecture"`
-	AgentVersion    string            `json:"agent_version"`
-	ListenPort      int               `json:"listen_port"`
-	Supports        map[string]bool   `json:"supports"`
-	PrivateAddrs    []string          `json:"private_addresses"`
+	EnrollmentToken string          `json:"enrollment_token"`
+	PublicKey       string          `json:"public_key"`
+	Hostname        string          `json:"hostname"`
+	OS              string          `json:"operating_system"`
+	Arch            string          `json:"architecture"`
+	AgentVersion    string          `json:"agent_version"`
+	ListenPort      int             `json:"listen_port"`
+	Supports        map[string]bool `json:"supports"`
+	PrivateAddrs    []string        `json:"private_addresses"`
 }
 
 // EnrollResponse represents enrollment response
 type EnrollResponse struct {
-	NodeID      string `json:"node_id"`
-	NodeToken   string `json:"node_token"`
-	TunnelIPv4  string `json:"tunnel_ipv4"`
-	NetworkID   string `json:"network_id"`
-	PollInterval int   `json:"poll_interval_seconds"`
+	NodeID       string `json:"node_id"`
+	NodeToken    string `json:"node_token"`
+	TunnelIPv4   string `json:"tunnel_ipv4"`
+	NetworkID    string `json:"network_id"`
+	PollInterval int    `json:"poll_interval_seconds"`
 }
 
 // Enroll handles POST /api/v1/agent/enroll
@@ -66,13 +66,13 @@ func (h *Handler) Enroll(c *gin.Context) {
 	// Verify enrollment token
 	tokenHash := security.HashToken(req.EnrollmentToken)
 	var (
-		tokenID    string
-		tenantID   string
-		networkID  sql.NullString
-		siteID     sql.NullString
-		nodeName   sql.NullString
-		expiresAt  time.Time
-		used       bool
+		tokenID   string
+		tenantID  string
+		networkID sql.NullString
+		siteID    sql.NullString
+		nodeName  sql.NullString
+		expiresAt time.Time
+		used      bool
 	)
 	err := h.db.QueryRowContext(c.Request.Context(), `
 		SELECT id, tenant_id, network_id, site_id, node_name, expires_at, used
@@ -291,9 +291,9 @@ func (h *Handler) Heartbeat(c *gin.Context) {
 	`, tenantID, nodeID, req.CPUUsage, req.MemoryUsage, req.LoadAvg)
 
 	c.JSON(http.StatusOK, gin.H{
-		"status":         "ok",
-		"server_time":    time.Now().UTC().Format(time.RFC3339),
-		"poll_interval":  10,
+		"status":        "ok",
+		"server_time":   time.Now().UTC().Format(time.RFC3339),
+		"poll_interval": 10,
 	})
 }
 
@@ -369,10 +369,10 @@ func (h *Handler) GetConfig(c *gin.Context) {
 
 // ConfigResultRequest represents config application result
 type ConfigResultRequest struct {
-	Version     int64  `json:"version"`
-	Success     bool   `json:"success"`
-	Error       string `json:"error"`
-	AppliedAt   string `json:"applied_at"`
+	Version   int64  `json:"version"`
+	Success   bool   `json:"success"`
+	Error     string `json:"error"`
+	AppliedAt string `json:"applied_at"`
 }
 
 // ConfigResult handles POST /api/v1/agent/config-result
@@ -441,15 +441,15 @@ type NodeMetricsReport struct {
 }
 
 type PeerMetricItem struct {
-	PeerID         string  `json:"peer_id"`
-	PublicKey      string  `json:"public_key"`
-	RxBytes        int64   `json:"rx_bytes"`
-	TxBytes        int64   `json:"tx_bytes"`
-	LatestHandshake string `json:"latest_handshake"`
-	Endpoint       string  `json:"endpoint"`
-	EstimatedRTT   float32 `json:"estimated_rtt"`
-	PacketLoss     float32 `json:"packet_loss"`
-	Status         string  `json:"status"`
+	PeerID          string  `json:"peer_id"`
+	PublicKey       string  `json:"public_key"`
+	RxBytes         int64   `json:"rx_bytes"`
+	TxBytes         int64   `json:"tx_bytes"`
+	LatestHandshake string  `json:"latest_handshake"`
+	Endpoint        string  `json:"endpoint"`
+	EstimatedRTT    float32 `json:"estimated_rtt"`
+	PacketLoss      float32 `json:"packet_loss"`
+	Status          string  `json:"status"`
 }
 
 // Metrics handles POST /api/v1/agent/metrics
@@ -603,8 +603,8 @@ func (h *Handler) AgentAuthMiddleware() gin.HandlerFunc {
 
 		// Validate token
 		var (
-			tenantID string
-			status   string
+			tenantID    string
+			status      string
 			nodeEnabled bool
 		)
 		err := h.db.QueryRowContext(c.Request.Context(), `

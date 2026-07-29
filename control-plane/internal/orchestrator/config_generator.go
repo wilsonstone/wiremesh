@@ -13,8 +13,8 @@ import (
 
 // ConfigGenerator generates WireGuard configurations for nodes
 type ConfigGenerator struct {
-	db           *sql.DB
-	signingKey   string
+	db         *sql.DB
+	signingKey string
 }
 
 // NewConfigGenerator creates a new config generator
@@ -27,21 +27,21 @@ func NewConfigGenerator(db *sql.DB, signingKey string) *ConfigGenerator {
 
 // WGConfig represents the WireGuard configuration for a node
 type WGConfig struct {
-	Interface  WGInterface  `json:"interface"`
-	Peers      []WGPeer     `json:"peers"`
-	Routes     []WGRoute    `json:"routes"`
-	NftRules   []NFTRule    `json:"nft_rules"`
-	Version    int64        `json:"version"`
+	Interface   WGInterface `json:"interface"`
+	Peers       []WGPeer    `json:"peers"`
+	Routes      []WGRoute   `json:"routes"`
+	NftRules    []NFTRule   `json:"nft_rules"`
+	Version     int64       `json:"version"`
 	NetworkName string      `json:"network_name"`
 }
 
 // WGInterface represents the [Interface] section
 type WGInterface struct {
-	PrivateKey  string   `json:"-"` // Never sent from control plane; agent uses local key
-	Address     string   `json:"address"`
-	ListenPort  int      `json:"listen_port"`
-	MTU         int      `json:"mtu"`
-	DNS         []string `json:"dns,omitempty"`
+	PrivateKey string   `json:"-"` // Never sent from control plane; agent uses local key
+	Address    string   `json:"address"`
+	ListenPort int      `json:"listen_port"`
+	MTU        int      `json:"mtu"`
+	DNS        []string `json:"dns,omitempty"`
 }
 
 // WGPeer represents a [Peer] section
@@ -74,16 +74,16 @@ type NFTRule struct {
 func (g *ConfigGenerator) GenerateForNode(ctx context.Context, nodeID, tenantID string) (*WGConfig, int64, error) {
 	// Get node info
 	var (
-		networkID      string
-		nodeName       string
-		tunnelIPv4     sql.NullString
-		tunnelIPv6     sql.NullString
-		listenPort     int
-		wgPublicKey    string
-		endpointOvr    sql.NullString
-		isHub          bool
-		supportsFwd    bool
-		supportsNft    bool
+		networkID   string
+		nodeName    string
+		tunnelIPv4  sql.NullString
+		tunnelIPv6  sql.NullString
+		listenPort  int
+		wgPublicKey string
+		endpointOvr sql.NullString
+		isHub       bool
+		supportsFwd bool
+		supportsNft bool
 	)
 
 	err := g.db.QueryRowContext(ctx, `
@@ -99,12 +99,12 @@ func (g *ConfigGenerator) GenerateForNode(ctx context.Context, nodeID, tenantID 
 
 	// Get network info
 	var (
-		networkName    string
-		mtu            int
-		networkPort    int
-		tunnelCIDR     string
-		dnsServers     []string
-		topologyType   string
+		networkName  string
+		mtu          int
+		networkPort  int
+		tunnelCIDR   string
+		dnsServers   []string
+		topologyType string
 	)
 	err = g.db.QueryRowContext(ctx, `
 		SELECT name, mtu, listen_port, tunnel_cidr_ipv4::text, dns_servers, topology_type

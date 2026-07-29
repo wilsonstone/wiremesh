@@ -80,7 +80,7 @@ func EnableForwarding(ipv6 bool) error {
 		file = "/proc/sys/net/ipv6/conf/all/forwarding"
 	}
 
-	cmd := exec.Command("sysctl", "-w", fmt.Sprintf("%s=1", strings.ReplaceAll(file, "/proc/sys/", "").ReplaceAll("/", ".")))
+	cmd := exec.Command("sysctl", "-w", fmt.Sprintf("%s=1", strings.ReplaceAll(strings.ReplaceAll(file, "/proc/sys/", ""), "/", ".")))
 	output, err := cmd.CombinedOutput()
 	if err != nil {
 		return fmt.Errorf("failed to enable forwarding: %s", string(output))
