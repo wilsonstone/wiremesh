@@ -469,7 +469,7 @@ ON CONFLICT (slug) DO NOTHING;
 
 INSERT INTO users (tenant_id, email, password_hash, name, role, status)
 SELECT id, 'admin@wiremesh.local',
-    '$argon2id$v=19$m=65536,t=3,p=4$ZGV2ZWxvcG1lbnQ$cGFzc3dvcmQ=',
+    '$argon2id$v=19$m=65536,t=3,p=4$X0dyE+Hcdr5oy/t1f2R7qg==$feWGu6iq6xayPRaaODCi/QBkyhiEX1cnnL/RsTWXFlM=',
     'Administrator', 'SUPER_ADMIN', 'active'
 FROM tenants WHERE slug = 'default'
 ON CONFLICT (tenant_id, email) DO NOTHING;

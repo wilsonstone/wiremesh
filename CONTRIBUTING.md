@@ -26,7 +26,7 @@ Thank you for your interest in contributing to WireMesh! This document covers th
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/wiremesh/wiremesh.git
+   git clone https://github.com/wilsonstone/wiremesh.git
    cd wiremesh
    ```
 

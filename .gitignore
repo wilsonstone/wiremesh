@@ -73,3 +73,6 @@ private_keys/
 node_tokens.json
 enrollment_tokens.json
 wireguard-private-keys/
+
+# Local scratch / temp
+.temp/

@@ -1,14 +1,3 @@
----
-AIGC:
-  ContentProducer: '001191110102MAD55U9H0F10002'
-  ContentPropagator: '001191110102MAD55U9H0F10002'
-  Label: '1'
-  ProduceID: 'e5dbe13e-a822-4c05-a138-9ada976e00ba'
-  PropagateID: 'e5dbe13e-a822-4c05-a138-9ada976e00ba'
-  ReservedCode1: '980f8e3f-6143-43e4-80f0-210452ae7644'
-  ReservedCode2: '980f8e3f-6143-43e4-80f0-210452ae7644'
----
-
 # WireMesh
 
 **Lightweight SD-WAN Management Platform Built on WireGuard**
@@ -88,7 +77,7 @@ The control plane **never forwards user traffic**. It only orchestrates configur
 ### 1. Clone and Configure
 
 ```bash
-git clone https://github.com/wiremesh/wiremesh.git
+git clone https://github.com/wilsonstone/wiremesh.git
 cd wiremesh
 cp .env.example .env
 # Edit .env with your settings (especially JWT_SECRET and passwords)
@@ -106,7 +95,7 @@ Open `https://localhost:8443` in your browser.
 
 Default credentials:
 - Email: `admin@wiremesh.local`
-- Password: `admin`
+- Password: `admin123`
 
 **Change the default password immediately after first login.**
 
